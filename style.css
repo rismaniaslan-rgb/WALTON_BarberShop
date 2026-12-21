@@ -1577,3 +1577,188 @@ html[data-lang="fa"] .social__hint {
 html[data-lang="fa"] .social--wa .social__name {
   font-family: var(--font-fa);
 }
+
+/* =============================================================
+   DEVELOPER CREDIT — subtle signature
+   ============================================================= */
+
+.developer-credit {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+
+  margin-top: 34px;
+  padding: 18px 12px 8px;
+
+  text-align: center;
+  opacity: 0;
+
+  animation: developerCreditReveal 1.2s ease 1.4s forwards;
+}
+
+/* Small introductory caption */
+.developer-credit__caption {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  opacity: 0.65;
+}
+
+/* Main credit line */
+.developer-credit__main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.developer-credit__label {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
+  opacity: 0.75;
+}
+
+.developer-credit__name {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+
+  color: var(--accent);
+  text-decoration: none;
+
+  transition:
+    color 300ms ease,
+    opacity 300ms ease,
+    letter-spacing 300ms ease;
+}
+
+.developer-credit__name:hover {
+  color: var(--text);
+  letter-spacing: 0.05em;
+}
+
+/* Professional role */
+.developer-credit__role {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+
+  color: var(--muted);
+  opacity: 0.55;
+}
+
+/* Profile links */
+.developer-credit__links {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  margin-top: 2px;
+
+  font-family: var(--font-ui);
+  font-size: 9px;
+  color: var(--muted);
+  opacity: 0.55;
+}
+
+.developer-credit__links a {
+  color: inherit;
+  text-decoration: none;
+
+  transition:
+    color 250ms ease,
+    opacity 250ms ease;
+}
+
+.developer-credit__links a:hover {
+  color: var(--accent);
+  opacity: 1;
+}
+
+/* Animated gold signature line */
+.developer-credit__line {
+  display: block;
+  width: 28px;
+  height: 1px;
+
+  margin-top: 7px;
+
+  background: var(--accent);
+  opacity: 0.6;
+
+  transform: scaleX(0);
+  transform-origin: center;
+
+  animation: developerLineReveal 900ms
+    cubic-bezier(0.16, 1, 0.3, 1) 2s forwards;
+}
+
+/* Reveal animations */
+@keyframes developerCreditReveal {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+
+  to {
+    opacity: 0.85;
+    transform: translateY(0);
+  }
+}
+
+@keyframes developerLineReveal {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Persian typography */
+html[data-lang="fa"] .developer-credit__caption,
+html[data-lang="fa"] .developer-credit__label,
+html[data-lang="fa"] .developer-credit__role,
+html[data-lang="fa"] .developer-credit__links {
+  font-family: var(--font-fa);
+  letter-spacing: normal;
+}
+
+/* Mobile adjustments */
+@media (max-width: 767px) {
+  .developer-credit {
+    margin-top: 25px;
+    padding-top: 14px;
+  }
+
+  .developer-credit__caption {
+    font-size: 9px;
+  }
+
+  .developer-credit__name {
+    font-size: 12px;
+  }
+}
+
+/* Accessibility: respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .developer-credit {
+    opacity: 0.85;
+    animation: none;
+    transform: none;
+  }
+
+  .developer-credit__line {
+    transform: scaleX(1);
+    animation: none;
+  }
+}
