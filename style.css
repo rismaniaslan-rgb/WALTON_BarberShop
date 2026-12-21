@@ -257,28 +257,29 @@ html[data-lang="fa"] .action__hint {
   background: var(--gold-soft);
 }
 
-/* Oversized decorative @ in the background */
+/* Telegram paper-plane watermark (was decorative @) */
 .tg::before {
-  content: "@";
+  content: "";
   position: absolute;
   inset-block-start: -0.35em;
   inset-inline-end: 0.05em;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 400;
-  font-size: 6.5em;
-  line-height: 1;
-  color: rgba(198,164,106,0.10);
+  width: 1em;
+  height: 1em;
+  font-size: 7.5em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23C6A46A' d='M20.665 3.717l-17.73 6.837c-1.21.486-1.203 1.161-.222 1.462l4.552 1.42 10.532-6.645c.498-.303.953-.14.579.192l-8.533 7.701h-.002l.002.001-.314 4.692c.46 0 .663-.211.921-.46l2.211-2.15 4.599 3.397c.848.467 1.457.227 1.668-.785l3.019-14.228c.309-1.239-.473-1.8-1.282-1.434z'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0.10;
   pointer-events: none;
   user-select: none;
+  transform: rotate(-14deg);
+  transform-origin: center;
   transition:
-    color var(--dur) var(--ease),
+    opacity var(--dur) var(--ease),
     transform 600ms var(--ease);
 }
 
 .tg:hover::before {
-  color: rgba(198,164,106,0.16);
-  transform: rotate(-4deg);
+  opacity: 0.20;
+  transform: rotate(-20deg) translate(4px, -4px);
 }
 
 .tg__label {
@@ -426,10 +427,6 @@ html[data-lang="fa"] .tg__hint {
    07 · LANGUAGE SWITCH (corner)
    ------------------------------------------------------------- */
 .lang-switch {
-  position: fixed;
-  inset-block-start: 20px;
-  inset-inline-end: 20px;
-  z-index: 100;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -491,7 +488,6 @@ html[data-lang="fa"] .toast {
   transform: translateX(-50%) translateY(0);
 }
 
-
 /* -------------------------------------------------------------
    09 · RESPONSIVE
    ------------------------------------------------------------- */
@@ -527,7 +523,16 @@ html[data-lang="fa"] .toast {
   .tg { padding: 18px 18px 16px; }
   .tg::before { font-size: 5em; inset-block-start: -0.25em; }
 }
+/* Wordmark always reads left-to-right, even on RTL pages */
+.brand__name {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
 
+/* On Persian pages, keep it visually right-aligned with the rest of the brand block */
+[dir="rtl"] .brand__name {
+  text-align: right;
+}
 /* Very small screens */
 @media (max-width: 380px) {
   .brand__name { font-size: 1.9rem; }
@@ -573,3 +578,1002 @@ html[data-lang="fa"] .toast {
 
 .brand--no-logo .brand__logo { display: none; }
 .brand--no-logo .brand__name { margin-block-start: 0; }
+/* =============================================================
+   INTERACTIONS & POLISH
+   ============================================================= */
+
+
+/* -------------------------------------------------------------
+   A · IMAGE EDITORIAL TREATMENT
+   ------------------------------------------------------------- */
+
+.media__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* -------------------------------------------------------------
+   MEDIA SLIDESHOW — crossfade + per-image Ken Burns
+   ------------------------------------------------------------- */
+.media__img {
+  opacity: 0;
+  z-index: 0;
+  transition: opacity 1200ms var(--ease);
+}
+.media__img.is-active {
+  opacity: 1;
+  z-index: 1;
+}
+.media__img.is-missing { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .media__img.is-active {
+    animation: kenburns 8s var(--ease) both;
+    animation-play-state: paused;
+  }
+  body.is-loaded .media__img.is-active {
+    animation-play-state: running;
+  }
+}
+
+@keyframes kenburns {
+  from { transform: scale(1.10); }
+  to   { transform: scale(1.00); }
+}
+
+/* Slideshow dots */
+.media__controls {
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  z-index: 5;
+}
+
+.media__dot {
+  position: relative;
+  width: 28px;
+  height: 20px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+}
+
+.media__dot::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  transform: translateY(-50%);
+  background: rgba(245,241,232,0.28);
+  transition: background-color var(--dur) var(--ease), height var(--dur) var(--ease);
+}
+
+.media__dot:hover::before { background: var(--text); }
+.media__dot.is-active::before {
+  background: var(--gold);
+  height: 3px;
+}
+
+/* Mobile: dots a little smaller */
+@media (max-width: 767px) {
+  .media__dot { width: 22px; height: 18px; }
+}
+
+/* Warm bottom scrim + subtle corner vignette */
+.media__scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to top,
+      rgba(16,16,16,0.92) 0%,
+      rgba(16,16,16,0.55) 28%,
+      rgba(16,16,16,0.10) 62%,
+      rgba(16,16,16,0.35) 100%),
+    radial-gradient(circle at 30% 20%,
+      transparent 0%,
+      rgba(16,16,16,0.35) 100%);
+}
+
+/* Film grain — generated SVG noise, tiled */
+.media__grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.08;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-size: 200px 200px;
+}
+
+/* Corner crop marks — editorial frame corners */
+.media__corner {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  border-color: var(--gold);
+  border-style: solid;
+  border-width: 0;
+  opacity: 0.55;
+  pointer-events: none;
+  transition: opacity 400ms var(--ease), transform 400ms var(--ease);
+}
+.media__corner--tl { top: 22px;  left: 22px;  border-top-width: 1px;  border-left-width: 1px;  }
+.media__corner--tr { top: 22px;  right: 22px; border-top-width: 1px;  border-right-width: 1px; }
+.media__corner--bl { bottom: 22px; left: 22px;  border-bottom-width: 1px; border-left-width: 1px;  }
+.media__corner--br { bottom: 22px; right: 22px; border-bottom-width: 1px; border-right-width: 1px; }
+
+.media:hover .media__corner { opacity: 0.95; }
+.media:hover .media__corner--tl { transform: translate( 4px,  4px); }
+.media:hover .media__corner--tr { transform: translate(-4px,  4px); }
+.media:hover .media__corner--bl { transform: translate( 4px, -4px); }
+.media:hover .media__corner--br { transform: translate(-4px, -4px); }
+
+/* Caption — bottom edge */
+.media__caption {
+  position: absolute;
+  bottom: 30px;
+  left: 44px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  opacity: 0.78;
+  pointer-events: none;
+  transition: opacity 400ms var(--ease);
+}
+.media:hover .media__caption { opacity: 1; }
+
+/* Vertical coordinates — edge label */
+.media__vertical {
+  position: absolute;
+  top: 50%;
+  right: 32px;
+  transform: translateY(-50%);
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--text);
+  opacity: 0.65;
+  pointer-events: none;
+  transition: opacity 400ms var(--ease), letter-spacing 500ms var(--ease);
+}
+.media:hover .media__vertical {
+  opacity: 0.95;
+  letter-spacing: 0.42em;
+}
+
+/* RTL flips */
+[dir="rtl"] .media__caption  { left: auto; right: 44px; }
+[dir="rtl"] .media__vertical { right: auto; left: 32px; }
+
+/* Placeholder state — hide decorative layers */
+.media--empty .media__grain,
+.media--empty .media__caption,
+.media--empty .media__vertical,
+.media--empty .media__corner { display: none; }
+
+/* =============================================================
+   LOADER + ENTRANCE TRANSITIONS
+   ============================================================= */
+
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: var(--bg);
+  display: grid;
+  place-items: center;
+  opacity: 1;
+  transition: opacity 700ms var(--ease);
+}
+
+.loader.is-leaving { opacity: 0; }
+.loader.is-hidden  { display: none; }
+
+.loader__content {
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+  text-align: center;
+  padding-inline: 24px;
+}
+
+.loader__logo {
+  display: block;
+  height: clamp(80px, 12vw, 140px);
+  width: auto;
+  filter: invert(1) brightness(1.05);
+  opacity: 0;
+  transform: scale(0.92);
+  transition: opacity 600ms var(--ease), transform 600ms var(--ease);
+  transform-origin: center;
+  will-change: transform;
+}
+.loader__logo.is-empty { display: none; }
+.loader.is-ready .loader__logo { opacity: 1; transform: scale(1); }
+
+.loader__title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.05rem, 1.8vw, 1.5rem);
+  letter-spacing: 0.06em;
+  color: var(--text);
+  margin: 0;
+  opacity: 0;
+  transition: opacity 500ms var(--ease) 250ms;
+}
+
+body[data-lang="fa"] .loader__title {
+  font-family: var(--font-fa);
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: 0;
+  font-size: clamp(1rem, 1.6vw, 1.35rem);
+}
+
+.loader.is-ready .loader__title { opacity: 0.85; }
+
+
+/* -------------------------------------------------------------
+   ENTRANCE — hidden initial state (triggers on body.is-loaded)
+   ------------------------------------------------------------- */
+.brand__logo,
+.brand__tagline,
+.action--map,
+.action--phone,
+.tg,
+.social,
+.media,
+.meta-bar {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 700ms var(--ease),
+    transform 700ms var(--ease),
+    border-color 220ms var(--ease),
+    background-color 220ms var(--ease),
+    translate 380ms var(--ease);
+}
+
+/* Logo: rises AND scales in — feels like it materializes */
+.brand__logo {
+  transform: translateY(14px) scale(0.94);
+  transition:
+    opacity 900ms var(--ease),
+    transform 900ms var(--ease),
+    border-color 220ms var(--ease),
+    background-color 220ms var(--ease),
+    translate 380ms var(--ease);
+}
+
+.media {
+  /* Media fades only — no vertical slide */
+  transform: none;
+}
+
+/* Reveal states — staggered sequence */
+body.is-loaded .brand__logo   { opacity: 1; transform: none; transition-delay: 0ms; }
+body.is-loaded .brand__name   { opacity: 1; transform: none; transition-delay: 200ms; }
+body.is-loaded .brand__tagline{ opacity: 1; transform: none; transition-delay: 350ms; }
+body.is-loaded .media         { opacity: 1; transform: none; transition-delay: 250ms; }
+body.is-loaded .social--wa    { opacity: 1; transform: none; transition-delay: 820ms; }
+body.is-loaded .social--ig    { opacity: 1; transform: none; transition-delay: 900ms; }
+body.is-loaded .action--map   { opacity: 1; transform: none; transition-delay: 500ms; }
+body.is-loaded .action--phone { opacity: 1; transform: none; transition-delay: 620ms; }
+body.is-loaded .tg            { opacity: 1; transform: none; transition-delay: 740ms; }
+body.is-loaded .meta-bar      { opacity: 1; transform: none; transition-delay: 980ms; }
+
+/* -------------------------------------------------------------
+   Ken Burns zoom — paused until the page reveals
+   ------------------------------------------------------------- */
+/* -------------------------------------------------------------
+   MEDIA SLIDESHOW — crossfade + per-image Ken Burns
+   ------------------------------------------------------------- */
+.media__img {
+  opacity: 0;
+  z-index: 0;
+  transition: opacity 1200ms var(--ease);
+}
+.media__img.is-active {
+  opacity: 1;
+  z-index: 1;
+}
+.media__img.is-missing { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .media__img.is-active {
+    animation: kenburns 8s var(--ease) both;
+    animation-play-state: paused;
+  }
+  body.is-loaded .media__img.is-active {
+    animation-play-state: running;
+  }
+}
+
+@keyframes kenburns {
+  from { transform: scale(1.10); }
+  to   { transform: scale(1.00); }
+}
+
+/* Slideshow dots */
+.media__controls {
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  z-index: 5;
+}
+
+.media__dot {
+  position: relative;
+  width: 28px;
+  height: 20px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+}
+
+.media__dot::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  transform: translateY(-50%);
+  background: rgba(245,241,232,0.28);
+  transition: background-color var(--dur) var(--ease), height var(--dur) var(--ease);
+}
+
+.media__dot:hover::before { background: var(--text); }
+.media__dot.is-active::before {
+  background: var(--gold);
+  height: 3px;
+}
+
+/* Mobile: dots a little smaller */
+@media (max-width: 767px) {
+  .media__dot { width: 22px; height: 18px; }
+}
+
+
+/* -------------------------------------------------------------
+   REDUCED MOTION — no loader, no transitions
+   ------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .brand__logo,
+  .brand__name,
+  .brand__tagline,
+  .action--map,
+  .action--phone,
+  .tg,
+  .social,
+  .media,
+  .lang-switch {
+    opacity: 1;
+    transform: none;
+  }
+  .loader { display: none; }
+}
+
+/* -------------------------------------------------------------
+   C · CURSOR GLOW
+   ------------------------------------------------------------- */
+.glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 800px;
+  height: 800px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 2;
+  background: radial-gradient(
+    circle,
+    rgba(198,164,106,0.16) 5%,
+    rgba(198,164,106,0.04) 35%,
+    transparent 70%
+  );
+  transform: translate3d(var(--x, 50vw), var(--y, 50vh), 0) translate(-50%, -50%);
+  opacity: 0;
+  transition: opacity 500ms var(--ease);
+  will-change: transform;
+  mix-blend-mode: screen;
+}
+.glow.is-visible { opacity: 1; }
+
+@media (hover: none) {
+  .glow { display: none; }
+}
+
+
+/* -------------------------------------------------------------
+   D · MAGNETIC CARDS & ICON PULSE
+   ------------------------------------------------------------- */
+.action {
+  translate: var(--mx, 0px) var(--my, 0px);
+  transition:
+    border-color var(--dur) var(--ease),
+    background-color var(--dur) var(--ease),
+    translate 380ms var(--ease);
+}
+
+/* Icon pulse ring */
+.action__icon { position: relative; }
+.action__icon::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 400ms var(--ease), transform 400ms var(--ease);
+  pointer-events: none;
+}
+.action:hover .action__icon::after {
+  opacity: 0.5;
+  transform: scale(1);
+}
+
+/* Same magnetic feel for the Telegram card */
+.tg {
+  translate: var(--mx, 0px) var(--my, 0px);
+  transition:
+    border-color var(--dur) var(--ease),
+    background-color var(--dur) var(--ease),
+    translate 380ms var(--ease);
+}
+/* =============================================================
+   EDITORIAL UPGRADES + META BAR
+   ============================================================= */
+
+
+/* -------------------------------------------------------------
+   META BAR (share · save · lang)
+   ------------------------------------------------------------- */
+.meta-bar {
+  position: fixed;
+  inset-block-start: 20px;
+  inset-inline-end: 20px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.meta-btn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: rgba(16,16,16,0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  color: var(--text-2);
+  cursor: pointer;
+  transition:
+    color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    background-color var(--dur) var(--ease);
+}
+.meta-btn svg { width: 14px; height: 14px; }
+.meta-btn:hover,
+.meta-btn:focus-visible {
+  color: var(--gold);
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+
+@media (max-width: 767px) {
+  .meta-btn { width: 32px; height: 32px; }
+  .meta-btn svg { width: 13px; height: 13px; }
+  .lang-switch { padding: 6px 10px; font-size: 10px; }
+}
+
+
+/* -------------------------------------------------------------
+   PER-LETTER WORDMARK
+   Parent never animates — each .letter does.
+   ------------------------------------------------------------- */
+.brand__name {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+.brand__name .letter {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 500ms var(--ease),
+    transform 500ms var(--ease);
+}
+
+body.is-loaded .brand__name .letter {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Stagger — 60 ms per letter, starting 200 ms after loader */
+body.is-loaded .brand__name .letter:nth-child(1) { transition-delay: 200ms; }
+body.is-loaded .brand__name .letter:nth-child(2) { transition-delay: 260ms; }
+body.is-loaded .brand__name .letter:nth-child(3) { transition-delay: 320ms; }
+body.is-loaded .brand__name .letter:nth-child(4) { transition-delay: 380ms; }
+body.is-loaded .brand__name .letter:nth-child(5) { transition-delay: 440ms; }
+body.is-loaded .brand__name .letter:nth-child(6) { transition-delay: 500ms; }
+
+
+/* -------------------------------------------------------------
+   SVG STROKE DRAW (arrow paths)
+   ------------------------------------------------------------- */
+.action__arrow svg path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 900ms var(--ease);
+}
+
+body.is-loaded .action--map   .action__arrow svg path { transition-delay: 1000ms; }
+body.is-loaded .action--phone .action__arrow svg path { transition-delay: 1120ms; }
+
+body.is-loaded .action__arrow svg path {
+  stroke-dashoffset: 0;
+}
+
+/* -------------------------------------------------------------
+   LANGUAGE SWAP CROSSFADE
+   ------------------------------------------------------------- */
+.content {
+  transition: opacity 150ms var(--ease);
+}
+
+html.lang-switching .content {
+  opacity: 0.45;
+}
+
+
+/* -------------------------------------------------------------
+   REDUCED MOTION — cover the new elements
+   ------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .brand__name .letter {
+    opacity: 1;
+    transform: none;
+  }
+  .action__arrow svg path {
+    stroke-dashoffset: 0;
+  }
+  .meta-bar {
+    opacity: 1;
+    transform: none;
+  }
+  .content {
+    transition: none;
+  }
+  html.lang-switching .content { opacity: 1; }
+}
+/* =============================================================
+   LOADER PARTICLES — converging convergence effect
+   ============================================================= */
+
+.loader__particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.loader__content { position: relative; z-index: 1; }
+
+.loader__particle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--size, 6px);
+  height: var(--size, 6px);
+  margin-left: calc(var(--size, 6px) / -2);
+  margin-top: calc(var(--size, 6px) / -2);
+  background: var(--gold);
+  border-radius: 50%;
+  opacity: 0;
+  transform-origin: center;
+  animation: flyIn var(--dur, 1100ms) var(--ease) var(--delay, 0ms) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes flyIn {
+  0% {
+    opacity: 0;
+    transform: translate(var(--sx), var(--sy)) rotate(var(--rot)) scale(1, 1);
+  }
+  10% {
+    opacity: 1;
+    transform: translate(calc(var(--sx) * 0.94), calc(var(--sy) * 0.94)) rotate(var(--rot)) scale(1, 1);
+  }
+  62% {
+    opacity: 1;
+    transform: translate(calc(var(--sx) * 0.1), calc(var(--sy) * 0.1)) rotate(var(--rot)) scale(7, 0.45);
+  }
+  88% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(var(--rot)) scale(1, 1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(var(--rot)) scale(0.5, 0.5);
+  }
+}
+
+/* Skip the particle phase entirely under reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .loader__particles { display: none; }
+}
+/* =============================================================
+   TWIN RAZOR LINES — thick metallic blades, full border-to-image
+   ============================================================= */
+
+.content {
+  position: relative;
+}
+
+.accent-lines {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  width: clamp(300px, 46vw, 720px);
+  height: clamp(240px, 46vh, 520px);
+  pointer-events: none;
+  overflow: hidden;   /* crisp flush cut at top border + image seam */
+  z-index: 2;
+}
+
+.accent-lines svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Mirror into the opposite corner in RTL */
+[dir="rtl"] .accent-lines svg {
+  transform: scaleX(-1);
+}
+
+/* Base path setup — shared by every layer of both blades */
+.blade path {
+  fill: none;
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+/* ---- GRAY BLADE (gunmetal / silver) ---- */
+.blade--gray .blade__edge  { stroke: #2c2b28; stroke-width: 22; }
+.blade--gray .blade__body  { stroke: #77736b; stroke-width: 16; }
+.blade--gray .blade__light { stroke: #bfbab0; stroke-width: 9;  }
+.blade--gray .blade__core  { stroke: #f4f1ea; stroke-width: 3.5; }
+.blade--gray .blade__glint { stroke: #ffffff; stroke-width: 5; }
+
+/* ---- DARK GOLD BLADE (antique bronze-gold) ---- */
+.blade--gold .blade__edge  { stroke: #2e200b; stroke-width: 24; }
+.blade--gold .blade__body  { stroke: #927037; stroke-width: 17; }
+.blade--gold .blade__light { stroke: #cfa65e; stroke-width: 9.5; }
+.blade--gold .blade__core  { stroke: #f8e1a9; stroke-width: 3.5; }
+.blade--gold .blade__glint { stroke: #fff3d1; stroke-width: 5.5; }
+
+/* Glint is parked off-path until it animates */
+.blade__glint {
+  stroke-dasharray: 0.14 2;
+  stroke-dashoffset: 2;
+}
+
+/* ---- DRAW ANIMATION (pure stroke reveal — zero opacity fades) ---- */
+@media (prefers-reduced-motion: no-preference) {
+
+  /* Gray: top border → image seam */
+  body.is-loaded .blade--gray .blade__edge,
+  body.is-loaded .blade--gray .blade__body,
+  body.is-loaded .blade--gray .blade__light,
+  body.is-loaded .blade--gray .blade__core {
+    animation: drawBlade 760ms cubic-bezier(0.16, 1, 0.3, 1) 260ms forwards;
+  }
+
+  /* Gold: image seam → top border (counter-direction slice) */
+  body.is-loaded .blade--gold .blade__edge,
+  body.is-loaded .blade--gold .blade__body,
+  body.is-loaded .blade--gold .blade__light,
+  body.is-loaded .blade--gold .blade__core {
+    animation: drawBlade 880ms cubic-bezier(0.16, 1, 0.3, 1) 420ms forwards;
+  }
+
+  /* Glint sweeps along gray after it finishes */
+  body.is-loaded .blade--gray .blade__glint {
+    animation: glintSweep 620ms cubic-bezier(0.4, 0, 0.2, 1) 1050ms forwards;
+  }
+
+  /* Glint sweeps along gold after it finishes */
+  body.is-loaded .blade--gold .blade__glint {
+    animation: glintSweep 680ms cubic-bezier(0.4, 0, 0.2, 1) 1320ms forwards;
+  }
+}
+
+@keyframes drawBlade {
+  from { stroke-dashoffset: 1; }
+  to   { stroke-dashoffset: 0; }
+}
+
+@keyframes glintSweep {
+  from { stroke-dashoffset: 0; }
+  to   { stroke-dashoffset: -0.86; }
+}
+
+/* Reduced motion — solid blades, no sweep */
+@media (prefers-reduced-motion: reduce) {
+  .blade path { stroke-dashoffset: 0; }
+  .blade__glint { display: none; }
+}
+
+/* ---- RESPONSIVE SIZING ---- */
+@media (max-width: 1024px) {
+  .accent-lines {
+    width: clamp(240px, 46vw, 480px);
+    height: clamp(200px, 42vh, 380px);
+  }
+}
+
+@media (max-width: 767px) {
+  .accent-lines {
+    width: clamp(180px, 54vw, 300px);
+    height: clamp(140px, 22svh, 220px);
+  }
+
+  /* Slightly trimmer stroke stack on mobile so it stays crisp, not chunky */
+  .blade--gray .blade__edge  { stroke-width: 17; }
+  .blade--gray .blade__body  { stroke-width: 12; }
+  .blade--gray .blade__light { stroke-width: 6.5; }
+  .blade--gray .blade__core  { stroke-width: 2.5; }
+  .blade--gray .blade__glint { stroke-width: 4; }
+
+  .blade--gold .blade__edge  { stroke-width: 18; }
+  .blade--gold .blade__body  { stroke-width: 13; }
+  .blade--gold .blade__light { stroke-width: 7; }
+  .blade--gold .blade__core  { stroke-width: 2.5; }
+  .blade--gold .blade__glint { stroke-width: 4.2; }
+}
+/* =============================================================
+   BACKGROUND WATERMARK
+   ============================================================= */
+
+.watermark {
+  position: fixed;
+  inset: 0;
+  z-index: 1;              /* above normal content, below glow */
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.watermark img {
+  width: min(96vmin, 1500px);
+  height: auto;
+  filter: invert(1) brightness(1.05);
+  opacity: 0.055;
+  mix-blend-mode: screen;
+  transform: translateY(-2vh) rotate(-6deg);
+  user-select: none;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .watermark img {
+    animation: watermarkFloat 34s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes watermarkFloat {
+  from { transform: translate3d(0, -2vh, 0) rotate(-6deg) scale(1); }
+  to   { transform: translate3d(0,  2vh, 0) rotate(-4deg) scale(1.04); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .watermark img {
+    animation: none;
+  }
+}
+/* =============================================================
+   SOCIAL ROW — WhatsApp & Instagram (half-size Telegram cards)
+   ============================================================= */
+
+.social-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.social {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  padding: 14px 14px 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  color: var(--text);
+  cursor: pointer;
+  font-family: var(--font-ui);
+
+  /* Match .tg / .action entrance + hover transition stack */
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 700ms var(--ease),
+    transform 700ms var(--ease),
+    border-color var(--dur) var(--ease),
+    background-color var(--dur) var(--ease),
+    translate 380ms var(--ease);
+
+  translate: var(--mx, 0px) var(--my, 0px);
+}
+
+html[data-lang="fa"] .social {
+  font-family: var(--font-fa);
+}
+
+.social:hover,
+.social:focus-visible {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+
+/* Watermark icon — identical motion to Telegram card */
+.social::before {
+  content: "";
+  position: absolute;
+  inset-block-start: -0.35em;
+  inset-inline-end: 0.05em;
+  width: 1em;
+  height: 1em;
+  font-size: 3.4em;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  opacity: 0.10;
+  pointer-events: none;
+  user-select: none;
+  transform: rotate(-14deg);
+  transform-origin: center;
+  transition:
+    opacity var(--dur) var(--ease),
+    transform 600ms var(--ease);
+}
+
+.social:hover::before {
+  opacity: 0.20;
+  transform: rotate(-20deg) translate(4px, -4px);
+}
+
+.social--wa::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23C6A46A' d='M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z'/%3E%3C/svg%3E");
+}
+
+.social--ig::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23C6A46A' d='M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.913-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.319 1.347 20.651.935 19.86.63c-.765-.297-1.636-.499-2.913-.558C15.667.012 15.26 0 12 0zm0 2.16c3.203 0 3.585.016 4.85.071 1.17.055 1.805.249 2.227.415.562.217.96.477 1.382.896.419.42.679.819.896 1.381.164.422.36 1.057.413 2.227.057 1.266.07 1.646.07 4.85s-.015 3.585-.074 4.85c-.061 1.17-.256 1.805-.421 2.227-.224.562-.479.96-.899 1.382-.419.419-.824.679-1.38.896-.42.164-1.065.36-2.235.413-1.274.057-1.649.07-4.859.07-3.211 0-3.586-.015-4.859-.074-1.171-.061-1.816-.256-2.236-.421-.569-.224-.96-.479-1.379-.899-.421-.419-.69-.824-.9-1.38-.165-.42-.359-1.065-.42-2.235-.045-1.26-.061-1.649-.061-4.844 0-3.196.016-3.586.061-4.861.061-1.17.255-1.814.42-2.234.21-.57.479-.96.9-1.381.419-.419.81-.689 1.379-.898.42-.166 1.051-.361 2.221-.421 1.275-.045 1.65-.06 4.859-.06l.045.03zm0 3.678c-3.405 0-6.162 2.76-6.162 6.162 0 3.405 2.76 6.162 6.162 6.162 3.405 0 6.162-2.76 6.162-6.162 0-3.405-2.76-6.162-6.162-6.162zM12 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm7.846-10.405c0 .795-.646 1.44-1.44 1.44-.795 0-1.44-.646-1.44-1.44 0-.794.646-1.439 1.44-1.439.793-.001 1.44.645 1.44 1.439z'/%3E%3C/svg%3E");
+}
+
+/* Typography — exact same families/weights/tracking as Telegram card */
+.social__label {
+  display: block;
+  position: relative;
+  margin-block-end: 5px;
+  font-family: var(--font-ui);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+html[data-lang="fa"] .social__label {
+  font-family: var(--font-fa);
+  font-size: 10px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.social__name {
+  display: block;
+  position: relative;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1rem, 1.25vw, 1.15rem);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.social__hint {
+  display: block;
+  position: relative;
+  margin-block-start: 6px;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--text-2);
+}
+html[data-lang="fa"] .social__hint {
+  font-family: var(--font-fa);
+  font-size: 10.5px;
+  letter-spacing: 0;
+}
+
+/* Gold underline draw-in — same timing as Telegram */
+.social::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: inline-end;
+  transition: transform 450ms var(--ease);
+}
+.social:hover::after,
+.social:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: inline-start;
+}
+
+/* Mobile trim */
+@media (max-width: 767px) {
+  .social-row { gap: 10px; }
+  .social { padding: 12px 12px 10px; }
+  .social__name { font-size: 0.95rem; }
+  .social__label { font-size: 8.5px; letter-spacing: 0.24em; }
+  html[data-lang="fa"] .social__label { font-size: 9.5px; }
+  .social__hint { font-size: 9.5px; }
+  html[data-lang="fa"] .social__hint { font-size: 10px; }
+  .social::before { font-size: 2.8em; }
+}
+/* Match WhatsApp number typography with phone number */
+.social--wa .social__name {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+html[data-lang="fa"] .social--wa .social__name {
+  font-family: var(--font-fa);
+}

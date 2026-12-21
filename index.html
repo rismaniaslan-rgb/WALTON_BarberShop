@@ -8,6 +8,10 @@
   <title>والتون | هنر آراستگی</title>
   <meta name="description" content="باربرشاپ والتون در تبریز — هنر آراستگی با امضای والتون. مسیریابی، تماس یا پیام در تلگرام.">
 
+  <!-- Favicon -->
+   <link rel="icon" type="image/png" href="images/Walton Simple.png.png">
+   <link rel="apple-touch-icon" href="images/Walton Simple.png.png">
+
   <!-- Open Graph -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="WALTON">
@@ -39,11 +43,53 @@
 
 <body>
 
-  <!-- Language toggle — fixed corner -->
-  <div class="lang-switch" role="group" aria-label="Language">
-    <button type="button" class="lang-switch__btn" data-set-lang="fa" aria-pressed="true">FA</button>
-    <span class="lang-switch__sep" aria-hidden="true">/</span>
-    <button type="button" class="lang-switch__btn" data-set-lang="en" aria-pressed="false">EN</button>
+  <!-- Background watermark -->
+  <div class="watermark" aria-hidden="true">
+    <img src="images/Walton Logo-Photoroom.png" alt="">
+  </div>
+
+  <!-- Loading screen -->
+  <div class="loader" id="loader" aria-hidden="true">
+  <div class="loader__particles" id="loaderParticles" aria-hidden="true"></div>
+  <div class="loader__content">
+    <img class="loader__logo"
+         src="images/Walton Logo-Photoroom.png"
+         alt=""
+         onerror="this.classList.add('is-empty')">
+    <p class="loader__title" data-i18n="loader.welcome">Welcome to WALTON</p>
+  </div>
+</div>
+
+    <!-- Meta bar: share · save contact · language -->
+  <div class="meta-bar">
+
+    <button type="button" class="meta-btn" data-share
+            aria-label="Share site" data-i18n-aria="aria.share">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+        <polyline points="16 6 12 2 8 6"/>
+        <line x1="12" y1="2" x2="12" y2="15"/>
+      </svg>
+    </button>
+
+    <button type="button" class="meta-btn" data-save-contact
+            aria-label="Save contact" data-i18n-aria="aria.saveContact">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="8.5" cy="7" r="4"/>
+        <line x1="20" y1="8" x2="20" y2="14"/>
+        <line x1="23" y1="11" x2="17" y2="11"/>
+      </svg>
+    </button>
+
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" class="lang-switch__btn" data-set-lang="fa" aria-pressed="true">FA</button>
+      <span class="lang-switch__sep" aria-hidden="true">/</span>
+      <button type="button" class="lang-switch__btn" data-set-lang="en" aria-pressed="false">EN</button>
+    </div>
+
   </div>
 
   <!-- =========================================================
@@ -51,8 +97,33 @@
   ========================================================== -->
   <main class="screen">
 
-    <!-- ---------- Content panel ---------- -->
+        <!-- ---------- Content panel ---------- -->
     <section class="content">
+
+            <!-- Decorative twin razor lines -->
+      <div class="accent-lines" aria-hidden="true">
+        <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+
+          <!-- GRAY BLADE — slices top → image seam -->
+          <g class="blade blade--gray">
+            <path class="blade__edge"  d="M560 -20 L1020 440" pathLength="1" />
+            <path class="blade__body"  d="M560 -20 L1020 440" pathLength="1" />
+            <path class="blade__light" d="M560 -20 L1020 440" pathLength="1" />
+            <path class="blade__core"  d="M560 -20 L1020 440" pathLength="1" />
+            <path class="blade__glint" d="M560 -20 L1020 440" pathLength="1" />
+          </g>
+
+          <!-- DARK GOLD BLADE — slices image seam → top (counter-direction) -->
+          <g class="blade blade--gold">
+            <path class="blade__edge"  d="M1020 660 L340 -20" pathLength="1" />
+            <path class="blade__body"  d="M1020 660 L340 -20" pathLength="1" />
+            <path class="blade__light" d="M1020 660 L340 -20" pathLength="1" />
+            <path class="blade__core"  d="M1020 660 L340 -20" pathLength="1" />
+            <path class="blade__glint" d="M1020 660 L340 -20" pathLength="1" />
+          </g>
+
+        </svg>
+      </div>
 
       <header class="brand">
   <img class="brand__logo"
@@ -86,7 +157,7 @@
           <span class="action__arrow" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
                  stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 12h14M13 5l7 7-7 7"/>
+              <path d="M5 12h14M13 5l7 7-7 7" pathLength="1"/>
             </svg>
           </span>
         </a>
@@ -109,7 +180,7 @@
           <span class="action__arrow" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
                  stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 12h14M13 5l7 7-7 7"/>
+              <path d="M5 12h14M13 5l7 7-7 7" pathLength="1"/>
             </svg>
           </span>
         </a>
@@ -128,21 +199,89 @@
           <span class="tg__hint" data-i18n="tg.hint">پیام بدهید — سریع پاسخ می‌دهیم</span>
         </a>
 
+        <!-- 4 · Social row: WhatsApp + Instagram -->
+        <div class="social-row">
+
+          <a class="social social--wa"
+             href="https://wa.me/989395001666"
+             target="_blank" rel="noopener"
+             data-i18n-aria="aria.whatsapp">
+            <span class="social__label" data-i18n="social.whatsapp">واتس‌اپ</span>
+            <span class="social__name" dir="ltr">+98 939 500 1666</span>
+            <span class="social__hint" data-i18n="social.whatsapp.hint">پیام مستقیم</span>
+          </a>
+
+          <a class="social social--ig"
+             href="https://instagram.com/walton_barbershop"
+             target="_blank" rel="noopener"
+             data-i18n-aria="aria.instagram">
+            <span class="social__label" data-i18n="social.instagram">اینستاگرام</span>
+            <span class="social__name" dir="ltr">@walton_barbershop</span>
+            <span class="social__hint" data-i18n="social.instagram.hint">نمونه‌کارها</span>
+        </a>
       </div>
-    </section>
+    </div>
+  </section>
 
     <!-- ---------- Image panel ---------- -->
-    <section class="media" aria-label="WALTON" data-i18n-aria="aria.media">
-      <img src="images/Cactus Walton Barber Badge.png"
-           alt="فضای باربرشاپ والتون"
-           data-i18n-alt="alt.shop"
-           onerror="this.closest('.media').classList.add('media--empty')">
-    </section>
+<section class="media" aria-label="WALTON" data-i18n-aria="aria.media">
 
+  <!-- Slideshow images -->
+  <img class="media__img is-active"
+       src="images/Shop.2.jpg"
+       alt="فضای باربرشاپ والتون"
+       data-i18n-alt="alt.shop"
+       onerror="this.classList.add('is-missing')">
+
+       <!-- Will be added later
+        
+  <img class="media__img"
+       src="images/Shop.3.png"
+       alt="فضای باربرشاپ والتون"
+       data-i18n-alt="alt.shop"
+       onerror="this.classList.add('is-missing')">
+
+       
+
+  <img class="media__img"
+       src="images/Shop.4.jpg"
+       alt="فضای باربرشاپ والتون"
+       data-i18n-alt="alt.shop"
+       onerror="this.classList.add('is-missing')">
+
+  <img class="media__img"
+       src="images/Shop.5.jpg"
+       alt="فضای باربرشاپ والتون"
+       data-i18n-alt="alt.shop"
+       onerror="this.classList.add('is-missing')">
+
+       -->
+
+
+  <!-- Existing decorative layers -->
+  <span class="media__scrim"    aria-hidden="true"></span>
+  <span class="media__grain"    aria-hidden="true"></span>
+  <span class="media__corner media__corner--tl" aria-hidden="true"></span>
+  <span class="media__corner media__corner--tr" aria-hidden="true"></span>
+  <span class="media__corner media__corner--bl" aria-hidden="true"></span>
+  <span class="media__corner media__corner--br" aria-hidden="true"></span>
+  <span class="media__caption"  aria-hidden="true">Tabriz</span>
+  <span class="media__vertical" aria-hidden="true">38°04′N · 46°22′E</span>
+
+  <!-- Slideshow dots -->
+  <div class="media__controls" aria-label="Shop photos">
+    <button type="button" class="media__dot is-active" data-slide="0" aria-pressed="true"></button>
+    <button type="button" class="media__dot" data-slide="1" aria-pressed="false"></button>
+    <button type="button" class="media__dot" data-slide="2" aria-pressed="false"></button>
+    <button type="button" class="media__dot" data-slide="3" aria-pressed="false"></button>
+  </div>
+
+</section>
   </main>
 
   <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="glow" aria-hidden="true"></div>
 
   <script src="script.js" defer></script>
 </body>
